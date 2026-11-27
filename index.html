@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Songwriting en homestudio: werkplatform</title>
+<style>
+:root{--bg:#f4f6f7;--card:#fff;--ink:#1c2630;--mute:#5d6b78;--line:#d8dee3;--acc:#c8402f;--acc2:#1f7a78;--soft:#e8eef0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a20;--card:#1d252d;--ink:#e8edf0;--mute:#98a6b2;--line:#34404a;--acc:#ec6b5a;--acc2:#4cb5b2;--soft:#26313a}}
+:root[data-theme=dark]{--bg:#141a20;--card:#1d252d;--ink:#e8edf0;--mute:#98a6b2;--line:#34404a;--acc:#ec6b5a;--acc2:#4cb5b2;--soft:#26313a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding:0 0 40px}
+header{padding:18px 20px 0;max-width:1000px;margin:0 auto}
+h1{font-size:22px;margin:0 0 2px;font-weight:650}
+header p{margin:0;color:var(--mute);font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap;max-width:1000px;margin:14px auto 0;padding:0 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:9px 12px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:18px 20px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:120px}
+.sum b{display:block;font-size:20px}
+.sum span{font-size:12px;color:var(--mute)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px}
+.row.klaar{border-left:4px solid var(--acc2)}
+.row.bezig{border-left:4px solid var(--acc)}
+.top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.top h3{margin:0;font-size:15px;flex:1 1 280px}
+.tag{font-size:12px;background:var(--soft);padding:2px 8px;border-radius:10px;color:var(--mute);white-space:nowrap}
+.ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+select,input[type=number],textarea{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+textarea{width:100%;min-height:56px;margin-top:8px;resize:vertical}
+input[type=number]{width:64px}
+input[type=range]{accent-color:var(--acc);width:180px}
+.pct{font-variant-numeric:tabular-nums;min-width:40px}
+details{margin-top:8px;color:var(--mute);font-size:14px}
+details summary{cursor:pointer;color:var(--acc2);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:4px 0;font-size:14px}
+.mute{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{background:var(--soft);font-weight:600}
+.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;display:flex;margin:10px 0}
+.bar i{display:block;height:100%}
+.big{font-size:28px;font-weight:650}
+.over{color:var(--acc)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.tools button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.chk input{margin-top:5px}
+h2{font-size:17px;margin:20px 0 8px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+</style>
+</head>
+<body>
+<header>
+<h1>Songwriting en homestudio</h1>
+<p>Werkplatform: één eigen song van idee tot mix. Wijzigingen worden automatisch bewaard in deze browser.</p>
+</header>
+<nav role="tablist" id="nav"></nav>
+<main id="main"></main>
+
+<script>
+/* ---------- Inhoud: pas hier de cursus aan ---------- */
+const MODS=[
+["Luisteren als producer: song matrix en structuur","Matrix van een lievelingssong","Reverse engineering",2,"Luister actief naar een song en noteer structuur en instrumenten in een matrix. Voorbeeld uit de les: Back to Black (Amy Winehouse)."],
+["Akkoordenloops en cadenzen: spelen, vergelijken, mood","3 loops met verschillende sfeer","A/B-luisteren",2,"Speel de cadenzen (authentiek, plagaal, pop, doowop, Halo, ...) en benoem de sfeer. Schrijf daarna een korte melodie op verschillende loops."],
+["Hook en refrein: motief, ritme, tonica op het kernwoord","Refrein van 8 maten","Constraints",2,"Kies toonsoort, maatsoort en tempo. Maak een motief dat herkenbaar is binnen 7 noten, herhaal 3x en varieer de 4de keer. Werk in Hookpad en noteer in Musescore."],
+["Tekst en verse: van ritme van woorden naar melodie","Verse","Constraints",2,"Vertrek van een tekst, spreek ritmisch uit over een puls, kies een progressie (I tot V) en zet het ritme om in akkoordnoten, later in spanningsnoten."],
+["Pré-chorus, bridge, reharmonisatie","Spanningsboog van de hele song","A/B-luisteren",2,"Bouw spanning op met een extra akkoord of een ritmewissel. Reharmoniseer een eenvoudige I-IV-V-progressie (add2, omkeringen, sus, secundaire dominanten)."],
+["Arrangeren: densiteit, gewicht, tessituur, rollen bas/drums/keys","Arrangement per sectie","Rollen",3,"Bepaal per sectie hoeveel stemmen, welke registers en welke rolverdeling. Vergelijk dunne en volle versies van dezelfde sectie."],
+["Opnamepraktijk: signaalketen, microfoons, interface, gain staging, DAW-basis","Eerste opname","Flipped werken",2,"Van bron tot DAW: microfoon, interface, gain, monitoring. Aandachtspunten: clipping, latency, kamerakoestiek, microfoonplaatsing."],
+["Opnemen en programmeren: zang, gitaar/bas, midi-drums, comping","Complete demo-opname","Rollen",3,"Neem de volledige song op in groepjes met wisselende rollen (producer, songwriter, opname-engineer)."],
+["Mix-basis: balans, EQ, compressie, reverb, panning","Eerste mix","Mix-clinic",3,"Verbeter samen een slechte mix, één knop per keer, met voor-en-na-vergelijking. Pas het toe op de eigen demo."],
+["Afwerken, feedback, presenteren","Luistersessie en portfolio","Peer feedback",2,"Luistersessie met vaste feedbackstructuur: een sterk punt, een vraag, een suggestie. Verzamel matrix, demo en reflectie in het portfolio."]
+];
+const WV=[
+["Reverse engineering","Hedendaagse hit ontleden in een matrix en de kern nabouwen (akkoorden, groove, structuur) in Hookpad of Soundtrap.","1, 2, 5","Sluit aan bij de eigen smaak van leerlingen."],
+["Constraints","Beperkingen opleggen: refrein met max. 4 noten, verse op 2 akkoorden, pré-chorus die alleen via ritme spanning opbouwt.","3, 4, 5","Beperking geeft meer creativiteit dan een lege pagina."],
+["A/B-luisteren","Dezelfde progressie in twee versies (basis of reharmonisatie, dunne of volle densiteit); leerlingen benoemen het verschil, daarna volgt de theorie.","2, 5, 6","Eerst horen, dan benoemen."],
+["Mix-clinic","Een slechte mix klassikaal verbeteren, één knop per keer, met voor-en-na-vergelijking.","9","Maakt EQ, compressie en reverb hoorbaar."],
+["Peer feedback","Korte luistersessies met vaste structuur: een sterk punt, een vraag, een suggestie.","3, 4, 10","Leert gericht luisteren en formuleren."],
+["Rollen","Groepjes met producer, songwriter en opname-engineer; rollen wisselen per module.","6, 8","Elke leerling oefent alle vaardigheden."],
+["Flipped werken","Theorie als korte video, kaart of quiz thuis; lestijd voor maken, uitproberen en feedback.","7 en alle andere","Meer tijd voor praktijk."],
+["Keuzeruimte","Verplichte kernopdracht plus keuze uit uitdagingen (bridge in andere toonaard, reharmonisatie in gospelstijl, opname met één microfoon).","alle","Differentiatie voor sterkere leerlingen."]
+];
+const PHASES=[["Luisteren","Luisteropdracht bij een voorbeeld, vóór de theorie",10],["Uitleg","Korte instructie, maximaal 10 minuten",10],["Zelf maken","Praktijkopdracht in Hookpad, Soundtrap, Musescore of de DAW",30],["Delen","Fragmenten laten horen en feedback geven",10]];
+const CRIT=[
+["Idee en structuur",4,"Heldere songstructuur, duidelijke spanningsboog","Structuur aanwezig, weinig variatie","Structuur onduidelijk"],
+["Melodie en hook",4,"Herkenbaar motief, bewuste variatie","Motief aanwezig, weinig variatie","Geen herkenbaar motief"],
+["Harmonie",3,"Doordachte progressie en cadens, minstens één reharmonisatie","Correcte progressie","Akkoorden passen niet bij melodie"],
+["Arrangement",3,"Densiteit en registers bewust gekozen, duidelijke rollen","Rollen grotendeels duidelijk","Alles klinkt tegelijk"],
+["Opnamekwaliteit",3,"Geen clipping, goede gain, nette opname","Kleine storingen","Duidelijke clipping of ruis"],
+["Mix",3,"Evenwichtige balans, bewust gebruik van EQ, compressie en reverb","Basisbalans aanwezig","Onevenwichtige mix"],
+["Reflectie en feedback",2,"Verwerkt feedback en onderbouwt keuzes","Verwerkt deels feedback","Geen reflectie"]
+];
+const EQ=[
+["Microfoon","Dynamisch (SM58-type)","Basis","Robuust, weinig kamergeluid"],
+["Microfoon","Condensator (grootmembraan)","Midden","Veel detail voor zang en akoestisch; gevoelig voor de ruimte"],
+["Microfoon","Ribbon","Hoog","Warm, vintage; kwetsbaar en duur"],
+["Audio interface","USB, 2 ingangen","Basis","Eenvoudig en breed ondersteund"],
+["Audio interface","Thunderbolt of Ethernet, veel ingangen","Hoog","Lage latency, veel kanalen; duur"],
+["DAW","Reaper, Garageband, Studio One, ...","Basis","Reaper en Garageband zijn goedkoop of gratis"],
+["Monitoring","Studio headphones (gesloten)","Basis","Goedkoop, onafhankelijk van de ruimte"],
+["Monitoring","Actieve nearfield monitors","Midden","Betere ruimtelijke indruk; vraagt akoestiek"],
+["Controller","MIDI-keyboard of pad-controller","Basis","Snel noten en drums inspelen"],
+["Akoestiek","Absorptie- en bass-trap panelen","Midden","Strakker geluid; plaatsing is belangrijk"]
+];
+const CHECK=[
+["Pagina 35","Miles Davis: In a Silent Way en Bitches Brew staan op 1960; moet 1969 en 1970 zijn (zoals pagina 33).","Hoog"],
+["Pagina 10","Magnolia-cadens: herkomst van de naam en de akkoordvolgorde controleren.","Midden"],
+["Pagina 10","I Will Survive als voorbeeld van de bedrieglijke cadens: beluisteren en controleren.","Midden"],
+["Pagina 10-11","Songvoorbeelden (Sweet Child o’ Mine, Halo, Hey Jude-coda) opnieuw beluisteren en controleren.","Midden"],
+["Pagina 11","She Loves You-cadens (I-VI-iii-V): het majeur VI-akkoord is een secundaire dominant; maak dat expliciet als leermoment.","Laag"]
+];
+const TABS=[["leerlijn","Leerlijn"],["werkvormen","Werkvormen"],["les","Lesopbouw"],["rubric","Rubric"],["studio","Homestudio"],["controle","Te controleren"]];
+
+/* ---------- Staat en opslag ---------- */
+const KEY="cursus-songwriting-v1";
+let mem=null;
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return mem||{}}
+let S=load();
+S.mods=S.mods||MODS.map(m=>({st:"Niet gestart",p:0,n:m[3],note:""}));
+S.ph=S.ph||PHASES.map(p=>p[2]);
+S.avail=S.avail||60;
+S.sc=S.sc||CRIT.map(()=>null);
+S.eq=S.eq||EQ.map(()=>false);
+S.chk=S.chk||CHECK.map(()=>false);
+S.budget=S.budget||"Alle";
+S.tab=S.tab||"leerlijn";
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Weergave ---------- */
+function nav(){$("#nav").innerHTML=TABS.map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join("")}
+function view(){
+ nav();
+ const v={leerlijn:vLeerlijn,werkvormen:vWerk,les:vLes,rubric:vRubric,studio:vStudio,controle:vControle}[S.tab]();
+ $("#main").innerHTML=v+`<div class="tools"><button data-act="export">Exporteer voortgang</button><button data-act="import">Importeer voortgang</button><button data-act="reset">Alles wissen</button></div><p class="note">Voortgang wordt lokaal in deze browser bewaard. Exporteer als bestand om te delen of te bewaren.</p>`;
+}
+function vLeerlijn(){
+ const tot=S.mods.reduce((a,m)=>a+Number(m.n||0),0);
+ const klaar=S.mods.filter(m=>m.st==="Klaar").length, bezig=S.mods.filter(m=>m.st==="Bezig").length;
+ const gew=tot?S.mods.reduce((a,m)=>a+Number(m.n||0)*m.p,0)/tot:0;
+ let h=`<div class="sum"><div><b>${tot}</b><span>lessen in totaal</span></div><div><b>${klaar}</b><span>modules klaar</span></div><div><b>${bezig}</b><span>modules bezig</span></div><div><b>${Math.round(gew)}%</b><span>voortgang (gewogen)</span></div></div>`;
+ MODS.forEach((m,i)=>{const s=S.mods[i];
+  h+=`<div class="row ${s.st==="Klaar"?"klaar":s.st==="Bezig"?"bezig":""}"><div class="top"><h3>Module ${i+1}: ${esc(m[0])}</h3><span class="tag">${esc(m[2])}</span></div>
+  <div class="mute">Opbrengst: ${esc(m[1])}</div>
+  <div class="ctl"><label>Status <select data-m="${i}" data-f="st">${["Niet gestart","Bezig","Klaar"].map(o=>`<option${o===s.st?" selected":""}>${o}</option>`).join("")}</select></label>
+  <label>Lessen <input type="number" min="0" max="20" value="${s.n}" data-m="${i}" data-f="n"></label>
+  <label>Voortgang <input type="range" min="0" max="100" step="5" value="${s.p}" data-m="${i}" data-f="p"> <span class="pct" id="pc${i}">${s.p}%</span></label></div>
+  <details><summary>Lesidee</summary><p>${esc(m[4])}</p></details>
+  <textarea placeholder="Eigen notities, links naar opnames of bestanden" data-m="${i}" data-f="note">${esc(s.note)}</textarea></div>`});
+ return h}
+function vWerk(){return `<div class="grid">${WV.map(w=>`<div class="card"><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p><p class="mute">Modules: ${esc(w[2])}</p><p class="mute">${esc(w[3])}</p></div>`).join("")}</div>`}
+function vLes(){
+ const tot=S.ph.reduce((a,b)=>a+Number(b||0),0), diff=S.avail-tot, cols=["var(--acc2)","var(--ink)","var(--acc)","var(--mute)"];
+ return `<p class="mute">Vaste vorm voor elke les: luisteren, uitleg, zelf maken, delen. Pas de minuten aan je lesrooster aan.</p>
+ <div class="bar">${S.ph.map((p,i)=>`<i style="width:${S.avail?Math.min(100,p/Math.max(S.avail,tot)*100):0}%;background:${cols[i]}" title="${PHASES[i][0]}"></i>`).join("")}</div>
+ <table><tr><th>Fase</th><th>Inhoud</th><th>Minuten</th></tr>${PHASES.map((p,i)=>`<tr><td>${p[0]}</td><td>${esc(p[1])}</td><td><input type="number" min="0" max="240" value="${S.ph[i]}" data-ph="${i}"></td></tr>`).join("")}
+ <tr><td><b>Totaal</b></td><td>Beschikbare lestijd (min): <input type="number" min="0" max="240" value="${S.avail}" data-avail="1"></td><td><b>${tot}</b></td></tr></table>
+ <p class="${diff<0?"over":"mute"}">${diff<0?`Je zit ${-diff} minuten over de lestijd.`:diff>0?`Nog ${diff} minuten vrij.`:"De les sluit precies aan."}</p>`}
+function vRubric(){
+ const tw=CRIT.reduce((a,c)=>a+c[1],0), ds=CRIT.reduce((a,c,i)=>a+(S.sc[i]==null?0:c[1]*S.sc[i]),0), done=S.sc.filter(x=>x!=null).length;
+ return `<p class="mute">Beoordeel het eindproduct (demo, matrix en reflectie). Score 0 tot 4 per criterium.</p>
+ <table><tr><th>Criterium</th><th>Gewicht</th><th>Uitstekend (4)</th><th>Voldoende (2)</th><th>Onvoldoende (0)</th><th>Score</th></tr>
+ ${CRIT.map((c,i)=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td><td>${esc(c[4])}</td><td><select data-sc="${i}"><option value="">-</option>${[0,1,2,3,4].map(n=>`<option${S.sc[i]===n?" selected":""}>${n}</option>`).join("")}</select></td></tr>`).join("")}</table>
+ <p><span class="big">${Math.round(ds/(4*tw)*100)}%</span> <span class="mute">${done} van ${CRIT.length} criteria beoordeeld. Wat nog leeg is telt als 0.</span></p>`}
+function vStudio(){
+ const bs=["Alle","Basis","Midden","Hoog"];
+ return `<p class="mute">Vink aan wat je al hebt of in de les gebruikt. Veelgemaakte fouten om te behandelen: clipping, latency, kamerakoestiek, microfoonplaatsing.</p>
+ <div class="ctl"><label>Budgetniveau <select data-budget="1">${bs.map(b=>`<option${b===S.budget?" selected":""}>${b}</option>`).join("")}</select></label></div>
+ <table style="margin-top:10px"><tr><th></th><th>Categorie</th><th>Onderdeel</th><th>Niveau</th><th>Opmerking</th></tr>
+ ${EQ.map((e,i)=>S.budget==="Alle"||e[2]===S.budget?`<tr><td><input type="checkbox" aria-label="${esc(e[1])}" data-eq="${i}"${S.eq[i]?" checked":""}></td><td>${e[0]}</td><td>${esc(e[1])}</td><td>${e[2]}</td><td>${esc(e[3])}</td></tr>`:"").join("")}</table>`}
+function vControle(){
+ const open=S.chk.filter(x=>!x).length;
+ return `<p class="mute">Punten uit de huidige pdf die je nog moet nalopen (eerste lezing, nog niet aan bronnen getoetst). Open: ${open}.</p>
+ ${CHECK.map((c,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}"${S.chk[i]?" checked":""}><span><b>${c[0]}</b> (${c[2]}): ${esc(c[1])}</span></label>`).join("")}`}
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab]");if(t){S.tab=t.dataset.tab;save();view();return}
+ const a=e.target.closest("[data-act]");if(!a)return;
+ if(a.dataset.act==="export"){const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="voortgang-cursus.json";l.click()}
+ if(a.dataset.act==="import"){const f=document.createElement("input");f.type="file";f.accept=".json";f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));save();view()}catch(x){alert("Dit bestand kon niet gelezen worden. Kies een .json-bestand dat via Exporteer voortgang is gemaakt.")}};r.readAsText(f.files[0])};f.click()}
+ if(a.dataset.act==="reset"&&confirm("Alle voortgang, scores en notities wissen?")){try{localStorage.removeItem(KEY)}catch(x){}mem=null;location.reload()}
+});
+document.addEventListener("input",e=>{
+ const d=e.target.dataset;
+ if(d.f==="p"){S.mods[d.m].p=Number(e.target.value);$("#pc"+d.m).textContent=e.target.value+"%";save();return}
+ if(d.f==="note"){S.mods[d.m].note=e.target.value;save();return}
+});
+document.addEventListener("change",e=>{
+ const d=e.target.dataset,v=e.target.value;
+ if(d.f==="st"){S.mods[d.m].st=v}
+ else if(d.f==="n"){S.mods[d.m].n=Number(v)||0}
+ else if(d.ph!==undefined){S.ph[d.ph]=Number(v)||0}
+ else if(d.avail){S.avail=Number(v)||0}
+ else if(d.sc!==undefined){S.sc[d.sc]=v===""?null:Number(v)}
+ else if(d.budget){S.budget=v}
+ else if(d.eq!==undefined){S.eq[d.eq]=e.target.checked}
+ else if(d.chk!==undefined){S.chk[d.chk]=e.target.checked}
+ else return;
+ save();view();
+});
+view();
+</script>
+</body>
+</html>
